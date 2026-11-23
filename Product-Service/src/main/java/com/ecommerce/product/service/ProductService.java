@@ -2,6 +2,7 @@ package com.ecommerce.product.service;
 
 import java.util.List;
 
+import com.ecommerce.product.exception.InsufficientStockException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -97,7 +98,9 @@ public class ProductService {
 
 
 
-    public ProductResponse reduceProductStock(Long productId, Integer quantity) {
+
+    public ProductResponse reduceProductStock(
+            Long productId, Integer quantity) {
 
         if (quantity == null || quantity <= 0) {
             throw new IllegalArgumentException(
@@ -105,22 +108,30 @@ public class ProductService {
             );
         }
 
-        int updatedRows = productRepository.reduceStock(productId, quantity);
+        int updatedRows =
+                productRepository.reduceStock(productId, quantity);
 
         if (updatedRows == 0) {
-            if (!productRepository.existsById(productId)) {
-                throw new ResourceNotFoundException(
-                        "Product not found with ID: " + productId
-                );
-            }
 
-            throw new IllegalArgumentException(
+            // Fetch the latest product information from database
+            Product product = productRepository.findById(productId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Product not found with ID: " + productId
+                    ));
+
+            // Get actual available stock
+            Integer availableStock = product.getStockQuantity();
+
+            throw new InsufficientStockException(
                     "Insufficient stock for product ID: " + productId
+                            + ". Available quantity: " + availableStock
+                            + ", Requested quantity: " + quantity
             );
         }
 
         return getProductById(productId);
     }
+
 
 
 }

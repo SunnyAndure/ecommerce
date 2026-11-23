@@ -5,6 +5,9 @@ plugins {
 	id 'org.graalvm.buildtools.native' version '1.1.14'
 	id 'org.sonarqube' version '7.5.0.8588'
 }
+tasks.named('processAot') {
+	enabled = false
+}
 
 group = 'com.ecommerce'
 version = '0.0.1-SNAPSHOT'

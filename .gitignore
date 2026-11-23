@@ -1,0 +1,21 @@
+# Environment files
+.env
+**/.env
+.env.*
+**/.env.*
+
+# IntelliJ
+.idea/
+**/.idea/
+*.iml
+
+# Gradle
+.gradle/
+**/.gradle/
+**/build/
+
+# MySQL backups
+mysql-backup/
+
+# Logs
+*.log
